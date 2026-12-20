@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rivaf Order Desk</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">R</div>
+      <div>
+        <h1>Rivaf Order Desk</h1>
+        <p>WhatsApp orders <span class="arrow">→</span> Mega Technology shipments</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="chips" aria-label="Session status">
+        <span class="chip" id="chip-browser"><i></i><span class="chip-label">Browser</span><b>Not started</b></span>
+        <span class="chip" id="chip-whatsapp"><i></i><span class="chip-label">WhatsApp</span><b>Not checked</b></span>
+        <span class="chip" id="chip-shipping"><i></i><span class="chip-label">Shipping</span><b>Not checked</b></span>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-open-login">Open login windows</button>
+      <button type="button" class="btn btn-ghost" id="btn-check">Check sessions</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel session-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Step 1</span>
+            <h2>Connect sessions</h2>
+          </div>
+        </div>
+        <p class="hint">Open the tool browser once, scan the WhatsApp QR code, and sign in to the shipping site. The sessions are saved locally.</p>
+        <div class="button-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-open-login-2">Open login windows</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-check-2">Check sessions</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-inspect">Inspect shipping form and load regions</button>
+        <div id="session-notice" class="inline-alert" hidden></div>
+        <div id="inspect-summary" class="inspect-summary" hidden></div>
+      </section>
+
+      <section class="panel import-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Step 2</span>
+            <h2>Choose an order message</h2>
+          </div>
+          <span class="pill" id="group-pill">Group</span>
+        </div>
+        <p class="hint">Fetch recent messages from <bdi id="group-name-label" dir="rtl">the group</bdi>, then select the confirmed order you want to process. Nothing is imported automatically.</p>
+        <div class="button-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-fetch">Fetch recent messages</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-paste">Paste instead</button>
+        </div>
+        <div id="import-error" class="inline-alert error" hidden></div>
+        <div id="paste-box" class="paste-box" hidden>
+          <label for="paste-text" class="sr-only">Paste WhatsApp order message</label>
+          <textarea id="paste-text" rows="6" dir="rtl" placeholder="Paste the order text here..."></textarea>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-paste-parse">Parse pasted message</button>
+        </div>
+        <div id="messages-list" class="messages-list" aria-live="polite"></div>
+      </section>
+
+      <section class="panel orders-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Queue</span>
+            <h2>Orders</h2>
+          </div>
+          <span class="pill" id="orders-count">0</span>
+        </div>
+        <div id="orders-list" class="orders-list"></div>
+      </section>
+    </aside>
+
+    <section class="content">
+      <div id="empty-state" class="panel empty-state">
+        <div class="empty-mark" aria-hidden="true">R</div>
+        <h2>Select an order message to begin</h2>
+        <p>Fetch the latest messages from the WhatsApp group or paste a message. The tool extracts the customer, phone numbers, region, address, and payment amounts for your review.</p>
+        <ol class="steps-list">
+          <li><b>Open login windows</b> and connect WhatsApp and the shipping site once.</li>
+          <li><b>Fetch recent messages</b>, then choose the confirmed order message.</li>
+          <li><b>Review the extracted fields</b>, run a dry run if you want, then click <b>Create shipment</b>.</li>
+        </ol>
+        <div class="button-row center">
+          <button type="button" class="btn btn-secondary" id="btn-empty-fetch">Fetch recent messages</button>
+          <button type="button" class="btn btn-ghost" id="btn-empty-paste">Paste a message</button>
+        </div>
+      </div>
+
+      <div id="order-view" hidden>
+        <section class="panel order-header">
+          <div class="order-title-row">
+            <div>
+              <span class="eyebrow">Order <span id="order-id-label"></span></span>
+              <h2 id="order-title">Unnamed customer</h2>
+            </div>
+            <span class="status-badge" id="order-status-badge">Draft</span>
+          </div>
+          <div class="order-meta" id="order-meta"></div>
+          <div id="order-alerts" class="stack"></div>
+          <details class="source-details" id="source-details">
+            <summary>Original message</summary>
+            <div class="source-tools">
+              <span id="source-origin"></span>
+              <button type="button" class="link-button" id="btn-copy-source">Copy text</button>
+            </div>
+            <pre id="order-source" dir="rtl"></pre>
+          </details>
+        </section>
+
+        <form id="order-form" autocomplete="off" novalidate>
+          <section class="panel form-section">
+            <div class="section-heading">
+              <div>
+                <h3>Recipient</h3>
+                <p>Customer details exactly as they should appear on the shipment.</p>
+              </div>
+            </div>
+            <div class="field-grid two">
+              <div class="field">
+                <label for="f-customer_name">Customer name <span class="req">*</span> <bdi class="ar-inline" dir="rtl">الاسم</bdi></label>
+                <input id="f-customer_name" data-field="customer_name" type="text" dir="rtl" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="f-phone1">Mobile 1 <span class="req">*</span> <bdi class="ar-inline" dir="rtl">موبايل 1</bdi></label>
+                <input id="f-phone1" data-field="phone1" type="tel" inputmode="tel" dir="ltr" spellcheck="false" placeholder="01xxxxxxxxx">
+              </div>
+              <div class="field">
+                <label for="f-phone2">Mobile 2 <bdi class="ar-inline" dir="rtl">موبايل 2</bdi></label>
+                <input id="f-phone2" data-field="phone2" type="tel" inputmode="tel" dir="ltr" spellcheck="false" placeholder="01xxxxxxxxx">
+              </div>
+              <div class="field">
+                <input id="f-region_raw" data-field="region_raw" type="hidden">
+                <label for="f-region_option">Site region option <span class="req">*</span> <bdi class="ar-inline" dir="rtl">المنطقة</bdi></label>
+                <input id="f-region_option" data-field="region_option" type="text" dir="rtl" list="region-options" spellcheck="false" placeholder="Leave empty to auto-match from the message">
+                <p class="field-hint" id="region-hint" dir="auto"></p>
+              </div>
+              <div class="field span-2">
+                <label for="f-address">Address <span class="req">*</span> <bdi class="ar-inline" dir="rtl">العنوان</bdi></label>
+                <textarea id="f-address" data-field="address" rows="3" dir="rtl" spellcheck="false"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel form-section">
+            <div class="section-heading">
+              <div>
+                <h3>Payment</h3>
+                <p>Collection amount must include the shipping cost, as required by the site.</p>
+              </div>
+            </div>
+            <div class="field-grid three">
+              <div class="field">
+                <label for="f-cod_amount">Collection amount <span class="req">*</span> <bdi class="ar-inline" dir="rtl">مبلغ التحصيل</bdi></label>
+                <input id="f-cod_amount" data-field="cod_amount" type="number" min="0" step="0.01" inputmode="decimal">
+                <p class="field-hint">Total collected from the customer, including shipping.</p>
+              </div>
+              <div class="field">
+                <label for="f-shipping_cost">Shipping cost <bdi class="ar-inline" dir="rtl">تكلفة الشحن</bdi></label>
+                <input id="f-shipping_cost" data-field="shipping_cost" type="number" min="0" step="0.01" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="f-product_price">Product price <bdi class="ar-inline" dir="rtl">السعر</bdi></label>
+                <input id="f-product_price" data-field="product_price" type="number" min="0" step="0.01" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="f-service_type">Service type <bdi class="ar-inline" dir="rtl">نوع الخدمة</bdi></label>
+                <input id="f-service_type" data-field="service_type" type="text" dir="rtl" spellcheck="false">
+              </div>
+              <div class="field span-2">
+                <label for="f-notes">Notes <bdi class="ar-inline" dir="rtl">الملاحظات</bdi></label>
+                <textarea id="f-notes" data-field="notes" rows="2" dir="rtl" spellcheck="false"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel form-section">
+            <div class="section-heading">
+              <div>
+                <h3>Shipment details</h3>
+                <p>Optional fields from the message or your defaults. Leave blank when they do not apply.</p>
+              </div>
+            </div>
+            <div class="field-grid two">
+              <div class="field">
+                <label for="f-product_name">Product name <bdi class="ar-inline" dir="rtl">اسم المنتج</bdi></label>
+                <input id="f-product_name" data-field="product_name" type="text" dir="rtl" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="f-order_ref">Order reference <bdi class="ar-inline" dir="rtl">رقم الطلب</bdi></label>
+                <input id="f-order_ref" data-field="order_ref" type="text" dir="ltr" spellcheck="false">
+              </div>
+              <div class="field span-2">
+                <label for="f-description">Description <bdi class="ar-inline" dir="rtl">الوصف</bdi></label>
+                <input id="f-description" data-field="description" type="text" dir="rtl" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="f-weight">Weight <bdi class="ar-inline" dir="rtl">الوزن</bdi></label>
+                <input id="f-weight" data-field="weight" type="text" dir="ltr" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="f-size">Size <bdi class="ar-inline" dir="rtl">الحجم</bdi></label>
+                <input id="f-size" data-field="size" type="text" dir="ltr" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="f-quantity">Quantity <bdi class="ar-inline" dir="rtl">العدد</bdi></label>
+                <input id="f-quantity" data-field="quantity" type="text" dir="ltr" spellcheck="false">
+              </div>
+              <div class="field checkbox-field">
+                <label class="checkbox-label" for="f-print_label">
+                  <input id="f-print_label" data-field="print_label" type="checkbox">
+                  <span>Print shipment label <bdi class="ar-inline" dir="rtl">طباعة بوليصة</bdi></span>
+                </label>
+                <p class="field-hint">Only used when the form has a print checkbox and your config enables it.</p>
+              </div>
+            </div>
+          </section>
+
+          <div class="action-bar" id="action-bar">
+            <div class="action-note" id="action-note"></div>
+            <div class="actions">
+              <button type="button" class="btn btn-danger-ghost" id="btn-reject">Reject</button>
+              <button type="button" class="btn btn-secondary" id="btn-save">Save draft</button>
+              <button type="button" class="btn btn-secondary" id="btn-fill">Fill form only</button>
+              <button type="button" class="btn btn-primary btn-lg" id="btn-submit">Create shipment</button>
+            </div>
+          </div>
+        </form>
+
+        <section class="panel history-panel" id="submission-panel" hidden>
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Audit trail</span>
+              <h2>Submission history</h2>
+            </div>
+          </div>
+          <div id="submission-list" class="submission-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modal-root" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="region-options"></datalist>
+  <script src="/static/app.js"></script>
+</body>
+</html>

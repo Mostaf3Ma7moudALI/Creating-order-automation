@@ -1,0 +1,22 @@
+[project]
+name = "rivaf-order-automation"
+version = "0.1.0"
+description = "Local review desk that turns selected WhatsApp order messages into shipments on the Mega Technology admin site."
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168.3",
+    "jinja2>=3.1.6",
+    "playwright>=1.66.1",
+    "python-multipart>=0.0.37",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "browser: tests that launch a Playwright browser",
+]

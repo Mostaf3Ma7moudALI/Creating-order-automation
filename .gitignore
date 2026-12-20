@@ -1,0 +1,16 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Local runtime data (database, browser profile, screenshots, form discovery)
+data/
+
+# Virtual environments
+.venv
+
+# Test and tool caches
+.pytest_cache/

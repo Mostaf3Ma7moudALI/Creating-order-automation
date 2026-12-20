@@ -1,0 +1,72 @@
+# Rivaf Order Desk configuration.
+# Everything here stays on this machine. No login credentials are stored.
+
+[app]
+host = "127.0.0.1"
+port = 8787
+db_path = "data/orders.db"
+artifacts_dir = "data/artifacts"
+browser_profile = "data/browser-profile"
+
+[browser]
+# Keep false so the tool can show the WhatsApp QR and the shipping login page.
+headless = false
+
+[whatsapp]
+group_name = "اوردرات رفاق 2026"
+url = "https://web.whatsapp.com/"
+recent_limit = 30
+
+[shipping]
+add_url = "https://mega-technology.info/admin-area/shippings.php?action=add"
+login_url = "https://mega-technology.info/admin-area/index.php"
+service_type = "تسليم و تحصيل"
+
+# Defaults used when the parsed message leaves these blank.
+default_product_name = ""
+default_description = ""
+default_notes = ""
+
+# Print label is off by default. Set print_label = true only after the form is inspected.
+print_label = false
+print_label_option = ""
+
+# Optional sender defaults from your branch. Leave blank to skip these fields.
+sender_branch = ""
+sender_phone = ""
+sender_address = ""
+sender_region = ""
+
+[shipping.selectors]
+# Optional CSS overrides. Leave commented unless auto-discovery gets a field wrong.
+# Run "Inspect shipping form and load regions" first, then check
+# data/artifacts/form-discovery-latest.json for ids, names, and labels.
+#
+# customer_name = "#customer_name"
+# phone1 = "#phone1"
+# phone2 = "#phone2"
+# region = "#region"
+# address = "#address"
+# cod_amount = "#cod_amount"
+# shipping_cost = "#shipping_cost"
+# product_name = "#product_name"
+# description = "#description"
+# notes = "#notes"
+# service_type = "#service_type"
+# order_ref = "#order_ref"
+# weight = "#weight"
+# size = "#size"
+# quantity = "#quantity"
+# print_label = "#print_label"
+# print_label_option = "#print_label_option"
+# submit_button = "button[name='add']"
+# sender_branch = "#sender_branch"
+# sender_phone = "#sender_phone"
+# sender_address = "#sender_address"
+# sender_region = "#sender_region"
+
+[regions]
+# Map the free-text region from WhatsApp to the exact option text that appears
+# in the shipping-site region dropdown. Example:
+# "محافظة القليوبية بنها" = "القليوبية - بنها"
+# "منية السباع" = "القليوبية - بنها"
